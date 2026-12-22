@@ -37,58 +37,32 @@
 
     <!-- Les informations : température et vent à gauche,
          humidité et icône du temps à droite.
-         Pour la maquette, les valeurs sont écrites à la main. -->
+         Les valeurs sont remplies par main.js. -->
     <section class="infos">
       <div class="info">
         <p class="info-nom">Température</p>
-        <p class="info-valeur" id="temperature">24 °C</p>
+        <p class="info-valeur" id="temperature">—</p>
       </div>
       <div class="info">
         <p class="info-nom">Humidité</p>
-        <p class="info-valeur" id="humidite">60 %</p>
+        <p class="info-valeur" id="humidite">—</p>
       </div>
       <div class="info">
         <p class="info-nom">Vent</p>
-        <p class="info-valeur" id="vent">12 km/h</p>
+        <p class="info-valeur" id="vent">—</p>
       </div>
       <div class="info">
         <p class="info-nom">Temps</p>
         <p class="info-valeur">
-          <span id="icone">🌤️</span>
-          <span id="description">Peu nuageux</span>
+          <span id="icone">🌡️</span>
+          <span id="description">—</span>
         </p>
       </div>
     </section>
 
     <!-- Les prévisions : jour 1, 2, 3 en haut, jour 4 et 5 en bas.
-         Pour la maquette, les cartes sont écrites à la main. -->
-    <section id="jours">
-      <div class="jour">
-        <p class="jour-nom">Auj.</p>
-        <p class="jour-icone">🌤️</p>
-        <p><span class="max">27°</span> <span class="min">16°</span></p>
-      </div>
-      <div class="jour">
-        <p class="jour-nom">mar.</p>
-        <p class="jour-icone">☀️</p>
-        <p><span class="max">28°</span> <span class="min">17°</span></p>
-      </div>
-      <div class="jour">
-        <p class="jour-nom">mer.</p>
-        <p class="jour-icone">⛅</p>
-        <p><span class="max">25°</span> <span class="min">15°</span></p>
-      </div>
-      <div class="jour">
-        <p class="jour-nom">jeu.</p>
-        <p class="jour-icone">🌧️</p>
-        <p><span class="max">22°</span> <span class="min">14°</span></p>
-      </div>
-      <div class="jour">
-        <p class="jour-nom">ven.</p>
-        <p class="jour-icone">🌤️</p>
-        <p><span class="max">26°</span> <span class="min">16°</span></p>
-      </div>
-    </section>
+         Les cartes sont créées par main.js. -->
+    <section id="jours"></section>
 
   </main>
 

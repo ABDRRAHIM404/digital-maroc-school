@@ -1,12 +1,125 @@
 // ===== Météo du Souss =====
-// Étape : le premier fetch.
-// On demande les données à Open-Meteo et on les regarde
-// dans la console (F12). L'affichage viendra à l'étape suivante.
+// Étape : l'affichage.
+// On demande les données à Open-Meteo, puis on les affiche
+// dans la page : la météo actuelle et les cartes des 5 jours.
 
 // Les 4 boutons des villes
 const boutons = document.querySelectorAll("#villes button");
 
-// Charger la météo d'une ville
+// ===== Le code météo en icône =====
+// Open-Meteo donne le temps sous forme d'un nombre (weather_code).
+// Ce tableau de traduction vient du cours.
+function iconeMeteo(code) {
+  if (code === 0) {
+    return { icone: "☀️", texte: "Ciel dégagé" };
+  }
+  if (code === 1) {
+    return { icone: "🌤️", texte: "Peu nuageux" };
+  }
+  if (code === 2) {
+    return { icone: "⛅", texte: "Partiellement nuageux" };
+  }
+  if (code === 3) {
+    return { icone: "☁️", texte: "Couvert" };
+  }
+  if (code === 45 || code === 48) {
+    return { icone: "🌫️", texte: "Brouillard" };
+  }
+  if (code >= 51 && code <= 57) {
+    return { icone: "🌦️", texte: "Bruine" };
+  }
+  if (code >= 61 && code <= 67) {
+    return { icone: "🌧️", texte: "Pluie" };
+  }
+  if (code >= 71 && code <= 77) {
+    return { icone: "❄️", texte: "Neige" };
+  }
+  if (code >= 80 && code <= 82) {
+    return { icone: "🌦️", texte: "Averses" };
+  }
+  if (code >= 95 && code <= 99) {
+    return { icone: "⛈️", texte: "Orage" };
+  }
+  return { icone: "🌡️", texte: "Temps inconnu" };
+}
+
+// ===== Afficher la météo actuelle =====
+function afficherActuel(nomVille, actuel) {
+  const temps = iconeMeteo(actuel.weather_code);
+
+  document.querySelector("#ville-actuelle").textContent =
+    "La météo actuelle — " + nomVille;
+  document.querySelector("#temperature").textContent =
+    Math.round(actuel.temperature_2m) + " °C";
+  document.querySelector("#humidite").textContent =
+    actuel.relative_humidity_2m + " %";
+  document.querySelector("#vent").textContent =
+    Math.round(actuel.wind_speed_10m) + " km/h";
+  document.querySelector("#icone").textContent = temps.icone;
+  document.querySelector("#description").textContent = temps.texte;
+}
+
+// ===== Créer une carte pour un jour =====
+function creerCarte(nomJour, code, temperatureMax, temperatureMin) {
+  const carte = document.createElement("div");
+  carte.className = "jour";
+
+  const nom = document.createElement("p");
+  nom.className = "jour-nom";
+  nom.textContent = nomJour;
+
+  const icone = document.createElement("p");
+  icone.className = "jour-icone";
+  icone.textContent = iconeMeteo(code).icone;
+
+  const temperatures = document.createElement("p");
+
+  const max = document.createElement("span");
+  max.className = "max";
+  max.textContent = Math.round(temperatureMax) + "°";
+
+  const min = document.createElement("span");
+  min.className = "min";
+  min.textContent = " " + Math.round(temperatureMin) + "°";
+
+  temperatures.append(max, min);
+  carte.append(nom, icone, temperatures);
+
+  return carte;
+}
+
+// ===== Afficher les prévisions des 5 jours =====
+function afficherJours(previsions) {
+  const zone = document.querySelector("#jours");
+
+  // On vide les anciennes cartes avant d'ajouter les nouvelles
+  zone.innerHTML = "";
+
+  // previsions contient 4 tableaux de même longueur :
+  // time, weather_code, temperature_2m_max, temperature_2m_min.
+  // Le jour numéro i se lit à la même position dans chaque tableau.
+  for (let i = 0; i < previsions.time.length; i++) {
+    let nomJour;
+    if (i === 0) {
+      nomJour = "Auj.";
+    } else {
+      nomJour = new Date(previsions.time[i]).toLocaleDateString("fr-FR", {
+        weekday: "short"
+      });
+    }
+
+    const carte = creerCarte(
+      nomJour,
+      previsions.weather_code[i],
+      previsions.temperature_2m_max[i],
+      previsions.temperature_2m_min[i]
+    );
+
+    zone.append(carte);
+  }
+}
+
+// ===== Charger la météo d'une ville =====
 async function chargerVille(bouton) {
   // Le bouton cliqué devient le bouton actif
   boutons.forEach(function (autreBouton) {
@@ -29,11 +142,11 @@ async function chargerVille(bouton) {
   // On transforme la réponse en objet JavaScript
   const donnees = await reponse.json();
 
-  // Pour cette étape, on regarde seulement les données dans la console
-  console.log("Météo de " + bouton.dataset.nom + " :");
-  console.log(donnees);
-  console.log("Actuelle :", donnees.current);
-  console.log("Prévisions :", donnees.daily);
+  console.log("Météo de " + bouton.dataset.nom + " :", donnees);
+
+  // On affiche les vraies données dans la page
+  afficherActuel(bouton.dataset.nom, donnees.current);
+  afficherJours(donnees.daily);
 }
 
 // Quand on clique sur un bouton, on charge sa ville
