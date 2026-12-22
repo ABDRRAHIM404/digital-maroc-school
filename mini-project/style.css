@@ -41,7 +41,7 @@ h1 {
   flex-wrap: wrap;
   gap: 8px;
   justify-content: center;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
 }
 
 #villes button {
@@ -204,4 +204,41 @@ footer {
   text-align: center;
   color: #55707f;
   font-size: 0.85rem;
+}
+
+/* ===== Bonus : la recherche de ville ===== */
+
+#recherche {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+#champ-ville {
+  flex: 1;
+  border: 1px solid #b9d4e6;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 1rem;
+}
+
+#champ-ville:focus-visible {
+  outline: 3px solid #9fd0ee;
+  outline-offset: 2px;
+}
+
+#recherche button {
+  border: 1px solid #1786c7;
+  background-color: #1786c7;
+  color: white;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+#recherche button:disabled,
+#champ-ville:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }

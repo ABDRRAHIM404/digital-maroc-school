@@ -136,28 +136,38 @@ function afficherMessage(texte, type) {
   }
 }
 
-// ===== Charger la météo d'une ville =====
-async function chargerVille(bouton) {
-  // Le bouton cliqué devient le bouton actif
-  boutons.forEach(function (autreBouton) {
-    autreBouton.classList.remove("actif");
+// ===== Marquer le bouton actif =====
+function marquerActif(boutonChoisi) {
+  boutons.forEach(function (bouton) {
+    bouton.classList.remove("actif");
   });
-  bouton.classList.add("actif");
+
+  if (boutonChoisi) {
+    boutonChoisi.classList.add("actif");
+  }
+}
+
+// ===== Charger la météo d'une ville =====
+// On donne le nom et les coordonnées : ça marche pour les
+// 4 boutons et aussi pour la recherche de ville (bonus).
+async function chargerVille(nomVille, latitude, longitude) {
 
   // État 1 : chargement.
   // On bloque les boutons pendant l'attente, pour éviter
   // de lancer plusieurs demandes en même temps.
   afficherMessage("Chargement…", "chargement");
-  boutons.forEach(function (autreBouton) {
-    autreBouton.disabled = true;
+  boutons.forEach(function (bouton) {
+    bouton.disabled = true;
   });
+  document.querySelector("#champ-ville").disabled = true;
+  document.querySelector("#recherche button").disabled = true;
 
   try {
     // L'adresse de l'API, avec la latitude et la longitude de la ville.
     // current = la météo actuelle, daily = les prévisions sur 5 jours.
     const adresse = "https://api.open-meteo.com/v1/forecast"
-      + "?latitude=" + bouton.dataset.lat
-      + "&longitude=" + bouton.dataset.lon
+      + "?latitude=" + latitude
+      + "&longitude=" + longitude
       + "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"
       + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
       + "&forecast_days=5&timezone=auto";
@@ -173,17 +183,20 @@ async function chargerVille(bouton) {
     // On transforme la réponse en objet JavaScript
     const donnees = await reponse.json();
 
-    console.log("Météo de " + bouton.dataset.nom + " :", donnees);
+    console.log("Météo de " + nomVille + " :", donnees);
 
     // On affiche les vraies données dans la page
-    afficherActuel(bouton.dataset.nom, donnees.current);
+    afficherActuel(nomVille, donnees.current);
     afficherJours(donnees.daily);
 
     // État 2 : succès
     afficherMessage("✅ Météo à jour", "succes");
 
-    // On garde cette ville pour la prochaine ouverture de la page
-    localStorage.setItem("derniereVille", bouton.dataset.nom);
+    // On garde cette ville pour la prochaine ouverture de la page,
+    // avec ses coordonnées pour la recherche aussi
+    localStorage.setItem("derniereVille", nomVille);
+    localStorage.setItem("derniereLatitude", latitude);
+    localStorage.setItem("derniereLongitude", longitude);
   } catch (erreur) {
     // État 3 : erreur
     console.error(erreur);
@@ -193,28 +206,90 @@ async function chargerVille(bouton) {
     );
   } finally {
     // Dans tous les cas, on débloque les boutons
-    boutons.forEach(function (autreBouton) {
-      autreBouton.disabled = false;
+    boutons.forEach(function (bouton) {
+      bouton.disabled = false;
     });
+    document.querySelector("#champ-ville").disabled = false;
+    document.querySelector("#recherche button").disabled = false;
+  }
+}
+
+// ===== Bonus : chercher une ville par son nom =====
+// L'API de géocodage du cours transforme un nom de ville
+// en latitude et longitude. Ensuite, chargerVille fait le reste.
+async function chercherVille() {
+  const nomSaisi = document.querySelector("#champ-ville").value.trim();
+
+  if (nomSaisi === "") {
+    return;
+  }
+
+  afficherMessage("Recherche de " + nomSaisi + "…", "chargement");
+
+  try {
+    const adresse = "https://geocoding-api.open-meteo.com/v1/search"
+      + "?name=" + encodeURIComponent(nomSaisi)
+      + "&count=1&language=fr";
+
+    const reponse = await fetch(adresse);
+
+    if (!reponse.ok) {
+      throw new Error("Erreur " + reponse.status);
+    }
+
+    const donnees = await reponse.json();
+
+    // Si la ville n'existe pas, il n'y a pas de results
+    if (!donnees.results || donnees.results.length === 0) {
+      afficherMessage("❌ Ville introuvable : " + nomSaisi, "erreur");
+      return;
+    }
+
+    const ville = donnees.results[0];
+    console.log("Ville trouvée :", ville);
+
+    // Aucun des 4 boutons n'est actif pour une ville cherchée
+    marquerActif(null);
+    chargerVille(ville.name, ville.latitude, ville.longitude);
+  } catch (erreur) {
+    console.error(erreur);
+    afficherMessage(
+      "❌ Impossible de chercher la ville. Vérifiez votre connexion.",
+      "erreur"
+    );
   }
 }
 
 // Quand on clique sur un bouton, on charge sa ville
 boutons.forEach(function (bouton) {
   bouton.addEventListener("click", function () {
-    chargerVille(bouton);
+    marquerActif(bouton);
+    chargerVille(bouton.dataset.nom, bouton.dataset.lat, bouton.dataset.lon);
   });
+});
+
+// Quand on envoie le formulaire de recherche
+document.querySelector("#recherche").addEventListener("submit", function (evenement) {
+  // On empêche la page de se recharger
+  evenement.preventDefault();
+  chercherVille();
 });
 
 // Au démarrage, on charge la dernière ville consultée.
 // Si c'est la première visite, on charge Belfaa.
 const derniereVille = localStorage.getItem("derniereVille");
-let boutonDepart = boutons[0];
+const derniereLatitude = localStorage.getItem("derniereLatitude");
+const derniereLongitude = localStorage.getItem("derniereLongitude");
 
-boutons.forEach(function (bouton) {
-  if (bouton.dataset.nom === derniereVille) {
-    boutonDepart = bouton;
-  }
-});
-
-chargerVille(boutonDepart);
+if (derniereVille && derniereLatitude && derniereLongitude) {
+  // Si la dernière ville est un des 4 boutons, on le marque actif
+  boutons.forEach(function (bouton) {
+    if (bouton.dataset.nom === derniereVille) {
+      marquerActif(bouton);
+    }
+  });
+  chargerVille(derniereVille, derniereLatitude, derniereLongitude);
+} else {
+  marquerActif(boutons[0]);
+  chargerVille(boutons[0].dataset.nom, boutons[0].dataset.lat, boutons[0].dataset.lon);
+}
