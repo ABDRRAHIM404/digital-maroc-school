@@ -35,10 +35,15 @@
       <button type="submit">Chercher</button>
     </form>
 
-    <!-- La météo actuelle + le message (chargement / succès / erreur) -->
+    <!-- Bonus : les villes favorites -->
+    <div id="favoris"></div>
+
+    <!-- La météo actuelle + le message (chargement / succès / erreur).
+         Le cœur dans le coin ajoute ou enlève la ville des favoris. -->
     <div class="ligne-actuelle">
       <h2 id="ville-actuelle">La météo actuelle</h2>
       <p id="message"></p>
+      <button id="coeur" type="button" title="Ajouter aux favoris">♡</button>
     </div>
 
     <!-- Les informations : température et vent à gauche,

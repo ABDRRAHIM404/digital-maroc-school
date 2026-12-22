@@ -8,6 +8,9 @@
 // Les 4 boutons des villes
 const boutons = document.querySelectorAll("#villes button");
 
+// La ville affichée en ce moment (pour le cœur des favoris)
+let villeAffichee = null;
+
 // ===== Le code météo en icône =====
 // Open-Meteo donne le temps sous forme d'un nombre (weather_code).
 // Ce tableau de traduction vient du cours.
@@ -197,6 +200,9 @@ async function chargerVille(nomVille, latitude, longitude) {
     localStorage.setItem("derniereVille", nomVille);
     localStorage.setItem("derniereLatitude", latitude);
     localStorage.setItem("derniereLongitude", longitude);
+
+    villeAffichee = { nom: nomVille, latitude: latitude, longitude: longitude };
+    mettreCoeurAJour();
   } catch (erreur) {
     // État 3 : erreur
     console.error(erreur);
@@ -211,6 +217,111 @@ async function chargerVille(nomVille, latitude, longitude) {
     });
     document.querySelector("#champ-ville").disabled = false;
     document.querySelector("#recherche button").disabled = false;
+  }
+}
+
+// ===== Bonus : les villes favorites =====
+// Les favoris sont gardés dans localStorage, sous forme de liste :
+// [{ nom, latitude, longitude }, ...]
+function lireFavoris() {
+  const texte = localStorage.getItem("favoris");
+
+  if (!texte) {
+    return [];
+  }
+  return JSON.parse(texte);
+}
+
+function enregistrerFavoris(favoris) {
+  localStorage.setItem("favoris", JSON.stringify(favoris));
+}
+
+function estFavori(nomVille) {
+  const favoris = lireFavoris();
+
+  for (let i = 0; i < favoris.length; i++) {
+    if (favoris[i].nom === nomVille) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Le cœur est plein si la ville affichée est déjà en favori
+function mettreCoeurAJour() {
+  const coeur = document.querySelector("#coeur");
+
+  if (villeAffichee && estFavori(villeAffichee.nom)) {
+    coeur.textContent = "❤️";
+    coeur.title = "Retirer des favoris";
+  } else {
+    coeur.textContent = "♡";
+    coeur.title = "Ajouter aux favoris";
+  }
+}
+
+// Afficher les boutons des villes favorites
+function afficherFavoris() {
+  const zone = document.querySelector("#favoris");
+  const favoris = lireFavoris();
+
+  zone.innerHTML = "";
+
+  favoris.forEach(function (favori) {
+    const bloc = document.createElement("div");
+    bloc.className = "favori";
+
+    const boutonVille = document.createElement("button");
+    boutonVille.type = "button";
+    boutonVille.textContent = "❤️ " + favori.nom;
+    boutonVille.addEventListener("click", function () {
+      marquerActif(null);
+      boutons.forEach(function (bouton) {
+        if (bouton.dataset.nom === favori.nom) {
+          marquerActif(bouton);
+        }
+      });
+      chargerVille(favori.nom, favori.latitude, favori.longitude);
+    });
+
+    const boutonRetirer = document.createElement("button");
+    boutonRetirer.type = "button";
+    boutonRetirer.className = "retirer";
+    boutonRetirer.textContent = "✕";
+    boutonRetirer.title = "Retirer " + favori.nom + " des favoris";
+    boutonRetirer.addEventListener("click", function () {
+      retirerFavori(favori.nom);
+    });
+
+    bloc.append(boutonVille, boutonRetirer);
+    zone.append(bloc);
+  });
+}
+
+function retirerFavori(nomVille) {
+  const favoris = lireFavoris().filter(function (favori) {
+    return favori.nom !== nomVille;
+  });
+
+  enregistrerFavoris(favoris);
+  afficherFavoris();
+  mettreCoeurAJour();
+}
+
+// Cliquer le cœur : ajouter la ville affichée, ou la retirer
+function basculerFavori() {
+  if (!villeAffichee) {
+    return;
+  }
+
+  if (estFavori(villeAffichee.nom)) {
+    retirerFavori(villeAffichee.nom);
+  } else {
+    const favoris = lireFavoris();
+    favoris.push(villeAffichee);
+    enregistrerFavoris(favoris);
+    afficherFavoris();
+    mettreCoeurAJour();
   }
 }
 
@@ -274,6 +385,12 @@ document.querySelector("#recherche").addEventListener("submit", function (evenem
   evenement.preventDefault();
   chercherVille();
 });
+
+// Le cœur dans le coin ajoute ou enlève la ville des favoris
+document.querySelector("#coeur").addEventListener("click", basculerFavori);
+
+// Au démarrage, on affiche les favoris gardés dans localStorage
+afficherFavoris();
 
 // Au démarrage, on charge la dernière ville consultée.
 // Si c'est la première visite, on charge Belfaa.
