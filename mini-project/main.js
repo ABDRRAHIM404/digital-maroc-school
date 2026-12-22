@@ -1,100 +1,38 @@
-// ===== Météo du Souss =====
-// Version finale, après les finitions.
-// On demande les données à Open-Meteo, on les affiche dans la page,
-// et on montre toujours l'état de la demande : chargement, succès
-// ou erreur. La dernière ville consultée est gardée dans
-// localStorage pour la retrouver quand on rouvre la page.
-
-// Les 4 boutons des villes
 const boutons = document.querySelectorAll("#villes button");
-
-// La ville affichée en ce moment (pour le cœur des favoris)
+const champVille = document.querySelector("#champ-ville");
+const boutonRecherche = document.querySelector("#recherche button");
 let villeAffichee = null;
 
-// ===== Le code météo en icône =====
-// Open-Meteo donne le temps sous forme d'un nombre (weather_code).
-// Ce tableau de traduction vient du cours.
+// ===== Étape affichage : montrer les données dans la page =====
+
+// Transforme le code météo de l'API en icône et en texte.
 function iconeMeteo(code) {
-  if (code === 0) {
-    return { icone: "☀️", texte: "Ciel dégagé" };
-  }
-  if (code === 1) {
-    return { icone: "🌤️", texte: "Peu nuageux" };
-  }
-  if (code === 2) {
-    return { icone: "⛅", texte: "Partiellement nuageux" };
-  }
-  if (code === 3) {
-    return { icone: "☁️", texte: "Couvert" };
-  }
-  if (code === 45 || code === 48) {
-    return { icone: "🌫️", texte: "Brouillard" };
-  }
-  if (code >= 51 && code <= 57) {
-    return { icone: "🌦️", texte: "Bruine" };
-  }
-  if (code >= 61 && code <= 67) {
-    return { icone: "🌧️", texte: "Pluie" };
-  }
-  if (code >= 71 && code <= 77) {
-    return { icone: "❄️", texte: "Neige" };
-  }
-  if (code >= 80 && code <= 82) {
-    return { icone: "🌦️", texte: "Averses" };
-  }
-  if (code >= 95 && code <= 99) {
-    return { icone: "⛈️", texte: "Orage" };
-  }
+  if (code === 0) return { icone: "☀️", texte: "Ciel dégagé" };
+  if (code === 1) return { icone: "🌤️", texte: "Peu nuageux" };
+  if (code === 2) return { icone: "⛅", texte: "Partiellement nuageux" };
+  if (code === 3) return { icone: "☁️", texte: "Couvert" };
+  if (code === 45 || code === 48) return { icone: "🌫️", texte: "Brouillard" };
+  if (code >= 51 && code <= 57) return { icone: "🌦️", texte: "Bruine" };
+  if (code >= 61 && code <= 67) return { icone: "🌧️", texte: "Pluie" };
+  if (code >= 71 && code <= 77) return { icone: "❄️", texte: "Neige" };
+  if (code >= 80 && code <= 82) return { icone: "🌦️", texte: "Averses" };
+  if (code >= 95 && code <= 99) return { icone: "⛈️", texte: "Orage" };
   return { icone: "🌡️", texte: "Temps inconnu" };
 }
 
-// ===== Bonus : le fond change selon la météo =====
-// Même idée que iconeMeteo : le weather_code choisit la couleur.
-function changerFond(code) {
-  let fond;
-
-  if (code === 0) {
-    fond = "linear-gradient(#ffe3a3, #fff6e0 240px)"; // soleil
-  } else if (code === 1 || code === 2) {
-    fond = "linear-gradient(#dff0fa, #eef6fb 240px)"; // peu nuageux
-  } else if (code === 3) {
-    fond = "linear-gradient(#d3dce4, #edf1f4 240px)"; // couvert
-  } else if (code === 45 || code === 48) {
-    fond = "linear-gradient(#dde2dd, #f1f3f1 240px)"; // brouillard
-  } else if (code >= 51 && code <= 67) {
-    fond = "linear-gradient(#aec9dd, #ddeaf3 240px)"; // bruine et pluie
-  } else if (code >= 71 && code <= 77) {
-    fond = "linear-gradient(#e6f2fa, #ffffff 240px)"; // neige
-  } else if (code >= 80 && code <= 82) {
-    fond = "linear-gradient(#bcd6e8, #e4eff7 240px)"; // averses
-  } else if (code >= 95 && code <= 99) {
-    fond = "linear-gradient(#9db2c6, #ccd8e2 240px)"; // orage
-  } else {
-    fond = "linear-gradient(#dff0fa, #eef6fb 240px)";
-  }
-
-  document.body.style.background = fond;
-}
-
-// ===== Afficher la météo actuelle =====
+// Affiche la météo actuelle de la ville dans la page.
 function afficherActuel(nomVille, actuel) {
   const temps = iconeMeteo(actuel.weather_code);
-
-  document.querySelector("#ville-actuelle").textContent =
-    "La météo actuelle — " + nomVille;
-  document.querySelector("#temperature").textContent =
-    Math.round(actuel.temperature_2m) + " °C";
-  document.querySelector("#humidite").textContent =
-    actuel.relative_humidity_2m + " %";
-  document.querySelector("#vent").textContent =
-    Math.round(actuel.wind_speed_10m) + " km/h";
+  document.querySelector("#ville-actuelle").textContent = "La météo actuelle — " + nomVille;
+  document.querySelector("#temperature").textContent = Math.round(actuel.temperature_2m) + " °C";
+  document.querySelector("#humidite").textContent = actuel.relative_humidity_2m + " %";
+  document.querySelector("#vent").textContent = Math.round(actuel.wind_speed_10m) + " km/h";
   document.querySelector("#icone").textContent = temps.icone;
   document.querySelector("#description").textContent = temps.texte;
-
   changerFond(actuel.weather_code);
 }
 
-// ===== Créer une carte pour un jour =====
+// Crée la carte d'un jour avec son nom, son icône et ses températures.
 function creerCarte(nomJour, code, temperatureMax, temperatureMin) {
   const carte = document.createElement("div");
   carte.className = "jour";
@@ -108,60 +46,44 @@ function creerCarte(nomJour, code, temperatureMax, temperatureMin) {
   icone.textContent = iconeMeteo(code).icone;
 
   const temperatures = document.createElement("p");
-
   const max = document.createElement("span");
   max.className = "max";
   max.textContent = Math.round(temperatureMax) + "°";
-
   const min = document.createElement("span");
   min.className = "min";
   min.textContent = " " + Math.round(temperatureMin) + "°";
-
   temperatures.append(max, min);
-  carte.append(nom, icone, temperatures);
 
+  carte.append(nom, icone, temperatures);
   return carte;
 }
 
-// ===== Afficher les prévisions des 5 jours =====
+// Affiche les cartes des 5 jours de prévisions.
 function afficherJours(previsions) {
   const zone = document.querySelector("#jours");
-
-  // On vide les anciennes cartes avant d'ajouter les nouvelles
   zone.innerHTML = "";
-
-  // previsions contient 4 tableaux de même longueur :
-  // time, weather_code, temperature_2m_max, temperature_2m_min.
-  // Le jour numéro i se lit à la même position dans chaque tableau.
   for (let i = 0; i < previsions.time.length; i++) {
-    let nomJour;
-    if (i === 0) {
-      nomJour = "Auj.";
-    } else {
-      nomJour = new Date(previsions.time[i]).toLocaleDateString("fr-FR", {
-        weekday: "short"
-      });
+    let nomJour = "Auj.";
+    if (i > 0) {
+      nomJour = new Date(previsions.time[i]).toLocaleDateString("fr-FR", { weekday: "short" });
     }
-
     const carte = creerCarte(
       nomJour,
       previsions.weather_code[i],
       previsions.temperature_2m_max[i],
       previsions.temperature_2m_min[i]
     );
-
     zone.append(carte);
   }
 }
 
-// ===== Afficher un message d'état =====
-// Le message est à côté du titre, comme sur la maquette papier.
+
+// ===== Étape trois états + localStorage : chargement, succès, erreur =====
+
+// Affiche un message d'état : chargement, succès ou erreur.
 function afficherMessage(texte, type) {
   const message = document.querySelector("#message");
   message.textContent = texte;
-
-  // type vaut "chargement", "succes" ou "erreur".
-  // Le CSS donne la couleur : gris, vert ou rouge.
   if (type === "chargement") {
     message.className = "";
   } else {
@@ -169,106 +91,117 @@ function afficherMessage(texte, type) {
   }
 }
 
-// ===== Marquer le bouton actif =====
+// Marque le bouton de la ville choisie, ou aucun si on donne null.
 function marquerActif(boutonChoisi) {
-  boutons.forEach(function (bouton) {
-    bouton.classList.remove("actif");
-  });
-
+  for (let i = 0; i < boutons.length; i++) {
+    boutons[i].classList.remove("actif");
+  }
   if (boutonChoisi) {
     boutonChoisi.classList.add("actif");
   }
 }
 
-// ===== Charger la météo d'une ville =====
-// On donne le nom et les coordonnées : ça marche pour les
-// 4 boutons et aussi pour la recherche de ville (bonus).
+// Marque le bouton qui porte ce nom de ville, s'il existe.
+function marquerVille(nomVille) {
+  marquerActif(null);
+  for (let i = 0; i < boutons.length; i++) {
+    if (boutons[i].dataset.nom === nomVille) {
+      marquerActif(boutons[i]);
+    }
+  }
+}
+
+// Bloque ou débloque les boutons et la recherche pendant l'attente.
+function bloquerBoutons(bloque) {
+  for (let i = 0; i < boutons.length; i++) {
+    boutons[i].disabled = bloque;
+  }
+  champVille.disabled = bloque;
+  boutonRecherche.disabled = bloque;
+}
+
+// Demande la météo d'une ville à l'API et l'affiche dans la page.
 async function chargerVille(nomVille, latitude, longitude) {
-
-  // État 1 : chargement.
-  // On bloque les boutons pendant l'attente, pour éviter
-  // de lancer plusieurs demandes en même temps.
   afficherMessage("Chargement…", "chargement");
-  boutons.forEach(function (bouton) {
-    bouton.disabled = true;
-  });
-  document.querySelector("#champ-ville").disabled = true;
-  document.querySelector("#recherche button").disabled = true;
-
+  bloquerBoutons(true);
   try {
-    // L'adresse de l'API, avec la latitude et la longitude de la ville.
-    // current = la météo actuelle, daily = les prévisions sur 5 jours.
     const adresse = "https://api.open-meteo.com/v1/forecast"
       + "?latitude=" + latitude
       + "&longitude=" + longitude
       + "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"
       + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
       + "&forecast_days=5&timezone=auto";
-
-    // On envoie la demande et on attend la réponse
     const reponse = await fetch(adresse);
-
-    // Si le serveur répond avec une erreur, on va dans le catch
     if (!reponse.ok) {
       throw new Error("Erreur " + reponse.status);
     }
-
-    // On transforme la réponse en objet JavaScript
     const donnees = await reponse.json();
-
-    console.log("Météo de " + nomVille + " :", donnees);
-
-    // On affiche les vraies données dans la page
     afficherActuel(nomVille, donnees.current);
     afficherJours(donnees.daily);
-
-    // État 2 : succès
     afficherMessage("✅ Météo à jour", "succes");
-
-    // On garde cette ville pour la prochaine ouverture de la page,
-    // avec ses coordonnées pour la recherche aussi
     localStorage.setItem("derniereVille", nomVille);
     localStorage.setItem("derniereLatitude", latitude);
     localStorage.setItem("derniereLongitude", longitude);
-
     villeAffichee = { nom: nomVille, latitude: latitude, longitude: longitude };
     mettreCoeurAJour();
   } catch (erreur) {
-    // État 3 : erreur
-    console.error(erreur);
-    afficherMessage(
-      "❌ Impossible de charger la météo. Vérifiez votre connexion.",
-      "erreur"
-    );
+    afficherMessage("❌ Impossible de charger la météo. Vérifiez votre connexion.", "erreur");
   } finally {
-    // Dans tous les cas, on débloque les boutons
-    boutons.forEach(function (bouton) {
-      bouton.disabled = false;
-    });
-    document.querySelector("#champ-ville").disabled = false;
-    document.querySelector("#recherche button").disabled = false;
+    bloquerBoutons(false);
   }
 }
 
-// ===== Bonus : les villes favorites =====
-// Les favoris sont gardés dans localStorage, sous forme de liste :
-// [{ nom, latitude, longitude }, ...]
+
+// ===== Bonus recherche de ville =====
+
+// Cherche une ville par son nom, puis charge sa météo.
+async function chercherVille() {
+  const nomSaisi = champVille.value.trim();
+  if (nomSaisi === "") {
+    return;
+  }
+  afficherMessage("Recherche de " + nomSaisi + "…", "chargement");
+  try {
+    const adresse = "https://geocoding-api.open-meteo.com/v1/search"
+      + "?name=" + encodeURIComponent(nomSaisi)
+      + "&count=1&language=fr";
+    const reponse = await fetch(adresse);
+    if (!reponse.ok) {
+      throw new Error("Erreur " + reponse.status);
+    }
+    const donnees = await reponse.json();
+    if (!donnees.results || donnees.results.length === 0) {
+      afficherMessage("❌ Ville introuvable : " + nomSaisi, "erreur");
+      return;
+    }
+    const ville = donnees.results[0];
+    marquerActif(null);
+    chargerVille(ville.name, ville.latitude, ville.longitude);
+  } catch (erreur) {
+    afficherMessage("❌ Impossible de chercher la ville. Vérifiez votre connexion.", "erreur");
+  }
+}
+
+
+// ===== Bonus villes favorites =====
+
+// Lit la liste des villes favorites gardée dans localStorage.
 function lireFavoris() {
   const texte = localStorage.getItem("favoris");
-
   if (!texte) {
     return [];
   }
   return JSON.parse(texte);
 }
 
+// Garde la liste des villes favorites dans localStorage.
 function enregistrerFavoris(favoris) {
   localStorage.setItem("favoris", JSON.stringify(favoris));
 }
 
+// Dit si une ville est déjà dans les favoris.
 function estFavori(nomVille) {
   const favoris = lireFavoris();
-
   for (let i = 0; i < favoris.length; i++) {
     if (favoris[i].nom === nomVille) {
       return true;
@@ -277,10 +210,9 @@ function estFavori(nomVille) {
   return false;
 }
 
-// Le cœur est plein si la ville affichée est déjà en favori
+// Met le cœur plein si la ville affichée est en favori, vide sinon.
 function mettreCoeurAJour() {
   const coeur = document.querySelector("#coeur");
-
   if (villeAffichee && estFavori(villeAffichee.nom)) {
     coeur.textContent = "❤️";
     coeur.title = "Retirer des favoris";
@@ -290,14 +222,14 @@ function mettreCoeurAJour() {
   }
 }
 
-// Afficher les boutons des villes favorites
+// Affiche un bouton pour chaque ville favorite.
 function afficherFavoris() {
   const zone = document.querySelector("#favoris");
   const favoris = lireFavoris();
-
   zone.innerHTML = "";
+  for (let i = 0; i < favoris.length; i++) {
+    const favori = favoris[i];
 
-  favoris.forEach(function (favori) {
     const bloc = document.createElement("div");
     bloc.className = "favori";
 
@@ -305,12 +237,7 @@ function afficherFavoris() {
     boutonVille.type = "button";
     boutonVille.textContent = "❤️ " + favori.nom;
     boutonVille.addEventListener("click", function () {
-      marquerActif(null);
-      boutons.forEach(function (bouton) {
-        if (bouton.dataset.nom === favori.nom) {
-          marquerActif(bouton);
-        }
-      });
+      marquerVille(favori.nom);
       chargerVille(favori.nom, favori.latitude, favori.longitude);
     });
 
@@ -325,25 +252,28 @@ function afficherFavoris() {
 
     bloc.append(boutonVille, boutonRetirer);
     zone.append(bloc);
-  });
+  }
 }
 
+// Retire une ville des favoris.
 function retirerFavori(nomVille) {
-  const favoris = lireFavoris().filter(function (favori) {
-    return favori.nom !== nomVille;
-  });
-
-  enregistrerFavoris(favoris);
+  const favoris = lireFavoris();
+  const nouvelleListe = [];
+  for (let i = 0; i < favoris.length; i++) {
+    if (favoris[i].nom !== nomVille) {
+      nouvelleListe.push(favoris[i]);
+    }
+  }
+  enregistrerFavoris(nouvelleListe);
   afficherFavoris();
   mettreCoeurAJour();
 }
 
-// Cliquer le cœur : ajouter la ville affichée, ou la retirer
+// Ajoute la ville affichée aux favoris, ou la retire si elle y est déjà.
 function basculerFavori() {
   if (!villeAffichee) {
     return;
   }
-
   if (estFavori(villeAffichee.nom)) {
     retirerFavori(villeAffichee.nom);
   } else {
@@ -355,88 +285,52 @@ function basculerFavori() {
   }
 }
 
-// ===== Bonus : chercher une ville par son nom =====
-// L'API de géocodage du cours transforme un nom de ville
-// en latitude et longitude. Ensuite, chargerVille fait le reste.
-async function chercherVille() {
-  const nomSaisi = document.querySelector("#champ-ville").value.trim();
 
-  if (nomSaisi === "") {
-    return;
-  }
+// ===== Bonus fond selon la météo =====
 
-  afficherMessage("Recherche de " + nomSaisi + "…", "chargement");
+// Change la couleur du fond selon le code météo.
+function changerFond(code) {
+  let fond = "linear-gradient(#dff0fa, #eef6fb 240px)";
+  if (code === 0) fond = "linear-gradient(#ffe3a3, #fff6e0 240px)";
+  else if (code === 3) fond = "linear-gradient(#d3dce4, #edf1f4 240px)";
+  else if (code === 45 || code === 48) fond = "linear-gradient(#dde2dd, #f1f3f1 240px)";
+  else if (code >= 51 && code <= 67) fond = "linear-gradient(#aec9dd, #ddeaf3 240px)";
+  else if (code >= 71 && code <= 77) fond = "linear-gradient(#e6f2fa, #ffffff 240px)";
+  else if (code >= 80 && code <= 82) fond = "linear-gradient(#bcd6e8, #e4eff7 240px)";
+  else if (code >= 95 && code <= 99) fond = "linear-gradient(#9db2c6, #ccd8e2 240px)";
+  document.body.style.background = fond;
+}
 
-  try {
-    const adresse = "https://geocoding-api.open-meteo.com/v1/search"
-      + "?name=" + encodeURIComponent(nomSaisi)
-      + "&count=1&language=fr";
 
-    const reponse = await fetch(adresse);
+// ===== Démarrage =====
 
-    if (!reponse.ok) {
-      throw new Error("Erreur " + reponse.status);
-    }
-
-    const donnees = await reponse.json();
-
-    // Si la ville n'existe pas, il n'y a pas de results
-    if (!donnees.results || donnees.results.length === 0) {
-      afficherMessage("❌ Ville introuvable : " + nomSaisi, "erreur");
-      return;
-    }
-
-    const ville = donnees.results[0];
-    console.log("Ville trouvée :", ville);
-
-    // Aucun des 4 boutons n'est actif pour une ville cherchée
-    marquerActif(null);
-    chargerVille(ville.name, ville.latitude, ville.longitude);
-  } catch (erreur) {
-    console.error(erreur);
-    afficherMessage(
-      "❌ Impossible de chercher la ville. Vérifiez votre connexion.",
-      "erreur"
-    );
+// Au démarrage : affiche les favoris et charge la dernière ville, ou Belfaa.
+function demarrer() {
+  afficherFavoris();
+  const derniereVille = localStorage.getItem("derniereVille");
+  const derniereLatitude = localStorage.getItem("derniereLatitude");
+  const derniereLongitude = localStorage.getItem("derniereLongitude");
+  if (derniereVille && derniereLatitude && derniereLongitude) {
+    marquerVille(derniereVille);
+    chargerVille(derniereVille, derniereLatitude, derniereLongitude);
+  } else {
+    marquerActif(boutons[0]);
+    chargerVille(boutons[0].dataset.nom, boutons[0].dataset.lat, boutons[0].dataset.lon);
   }
 }
 
-// Quand on clique sur un bouton, on charge sa ville
-boutons.forEach(function (bouton) {
-  bouton.addEventListener("click", function () {
-    marquerActif(bouton);
-    chargerVille(bouton.dataset.nom, bouton.dataset.lat, bouton.dataset.lon);
+for (let i = 0; i < boutons.length; i++) {
+  boutons[i].addEventListener("click", function () {
+    marquerActif(boutons[i]);
+    chargerVille(boutons[i].dataset.nom, boutons[i].dataset.lat, boutons[i].dataset.lon);
   });
-});
+}
 
-// Quand on envoie le formulaire de recherche
 document.querySelector("#recherche").addEventListener("submit", function (evenement) {
-  // On empêche la page de se recharger
   evenement.preventDefault();
   chercherVille();
 });
 
-// Le cœur dans le coin ajoute ou enlève la ville des favoris
 document.querySelector("#coeur").addEventListener("click", basculerFavori);
 
-// Au démarrage, on affiche les favoris gardés dans localStorage
-afficherFavoris();
-
-// Au démarrage, on charge la dernière ville consultée.
-// Si c'est la première visite, on charge Belfaa.
-const derniereVille = localStorage.getItem("derniereVille");
-const derniereLatitude = localStorage.getItem("derniereLatitude");
-const derniereLongitude = localStorage.getItem("derniereLongitude");
-
-if (derniereVille && derniereLatitude && derniereLongitude) {
-  // Si la dernière ville est un des 4 boutons, on le marque actif
-  boutons.forEach(function (bouton) {
-    if (bouton.dataset.nom === derniereVille) {
-      marquerActif(bouton);
-    }
-  });
-  chargerVille(derniereVille, derniereLatitude, derniereLongitude);
-} else {
-  marquerActif(boutons[0]);
-  chargerVille(boutons[0].dataset.nom, boutons[0].dataset.lat, boutons[0].dataset.lon);
-}
+demarrer();
