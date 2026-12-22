@@ -1,7 +1,9 @@
 // ===== Météo du Souss =====
-// Étape : l'affichage.
-// On demande les données à Open-Meteo, puis on les affiche
-// dans la page : la météo actuelle et les cartes des 5 jours.
+// Étape : les trois états + localStorage.
+// On demande les données à Open-Meteo, on les affiche dans la page,
+// et on montre toujours l'état de la demande : chargement, succès
+// ou erreur. La dernière ville consultée est gardée dans
+// localStorage pour la retrouver quand on rouvre la page.
 
 // Les 4 boutons des villes
 const boutons = document.querySelectorAll("#villes button");
@@ -119,6 +121,19 @@ function afficherJours(previsions) {
   }
 }
 
+// ===== Afficher un message d'état =====
+// Le message est à côté du titre, comme sur la maquette papier.
+function afficherMessage(texte, estErreur) {
+  const message = document.querySelector("#message");
+  message.textContent = texte;
+
+  if (estErreur) {
+    message.className = "erreur";
+  } else {
+    message.className = "";
+  }
+}
+
 // ===== Charger la météo d'une ville =====
 async function chargerVille(bouton) {
   // Le bouton cliqué devient le bouton actif
@@ -127,26 +142,59 @@ async function chargerVille(bouton) {
   });
   bouton.classList.add("actif");
 
-  // L'adresse de l'API, avec la latitude et la longitude de la ville.
-  // current = la météo actuelle, daily = les prévisions sur 5 jours.
-  const adresse = "https://api.open-meteo.com/v1/forecast"
-    + "?latitude=" + bouton.dataset.lat
-    + "&longitude=" + bouton.dataset.lon
-    + "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"
-    + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
-    + "&forecast_days=5&timezone=auto";
+  // État 1 : chargement.
+  // On bloque les boutons pendant l'attente, pour éviter
+  // de lancer plusieurs demandes en même temps.
+  afficherMessage("Chargement…", false);
+  boutons.forEach(function (autreBouton) {
+    autreBouton.disabled = true;
+  });
 
-  // On envoie la demande et on attend la réponse
-  const reponse = await fetch(adresse);
+  try {
+    // L'adresse de l'API, avec la latitude et la longitude de la ville.
+    // current = la météo actuelle, daily = les prévisions sur 5 jours.
+    const adresse = "https://api.open-meteo.com/v1/forecast"
+      + "?latitude=" + bouton.dataset.lat
+      + "&longitude=" + bouton.dataset.lon
+      + "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"
+      + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
+      + "&forecast_days=5&timezone=auto";
 
-  // On transforme la réponse en objet JavaScript
-  const donnees = await reponse.json();
+    // On envoie la demande et on attend la réponse
+    const reponse = await fetch(adresse);
 
-  console.log("Météo de " + bouton.dataset.nom + " :", donnees);
+    // Si le serveur répond avec une erreur, on va dans le catch
+    if (!reponse.ok) {
+      throw new Error("Erreur " + reponse.status);
+    }
 
-  // On affiche les vraies données dans la page
-  afficherActuel(bouton.dataset.nom, donnees.current);
-  afficherJours(donnees.daily);
+    // On transforme la réponse en objet JavaScript
+    const donnees = await reponse.json();
+
+    console.log("Météo de " + bouton.dataset.nom + " :", donnees);
+
+    // On affiche les vraies données dans la page
+    afficherActuel(bouton.dataset.nom, donnees.current);
+    afficherJours(donnees.daily);
+
+    // État 2 : succès
+    afficherMessage("✅ Météo à jour", false);
+
+    // On garde cette ville pour la prochaine ouverture de la page
+    localStorage.setItem("derniereVille", bouton.dataset.nom);
+  } catch (erreur) {
+    // État 3 : erreur
+    console.error(erreur);
+    afficherMessage(
+      "❌ Impossible de charger la météo. Vérifiez votre connexion.",
+      true
+    );
+  } finally {
+    // Dans tous les cas, on débloque les boutons
+    boutons.forEach(function (autreBouton) {
+      autreBouton.disabled = false;
+    });
+  }
 }
 
 // Quand on clique sur un bouton, on charge sa ville
@@ -156,5 +204,15 @@ boutons.forEach(function (bouton) {
   });
 });
 
-// Au démarrage, on charge la première ville : Belfaa
-chargerVille(boutons[0]);
+// Au démarrage, on charge la dernière ville consultée.
+// Si c'est la première visite, on charge Belfaa.
+const derniereVille = localStorage.getItem("derniereVille");
+let boutonDepart = boutons[0];
+
+boutons.forEach(function (bouton) {
+  if (bouton.dataset.nom === derniereVille) {
+    boutonDepart = bouton;
+  }
+});
+
+chargerVille(boutonDepart);
