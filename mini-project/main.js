@@ -48,6 +48,34 @@ function iconeMeteo(code) {
   return { icone: "🌡️", texte: "Temps inconnu" };
 }
 
+// ===== Bonus : le fond change selon la météo =====
+// Même idée que iconeMeteo : le weather_code choisit la couleur.
+function changerFond(code) {
+  let fond;
+
+  if (code === 0) {
+    fond = "linear-gradient(#ffe3a3, #fff6e0 240px)"; // soleil
+  } else if (code === 1 || code === 2) {
+    fond = "linear-gradient(#dff0fa, #eef6fb 240px)"; // peu nuageux
+  } else if (code === 3) {
+    fond = "linear-gradient(#d3dce4, #edf1f4 240px)"; // couvert
+  } else if (code === 45 || code === 48) {
+    fond = "linear-gradient(#dde2dd, #f1f3f1 240px)"; // brouillard
+  } else if (code >= 51 && code <= 67) {
+    fond = "linear-gradient(#aec9dd, #ddeaf3 240px)"; // bruine et pluie
+  } else if (code >= 71 && code <= 77) {
+    fond = "linear-gradient(#e6f2fa, #ffffff 240px)"; // neige
+  } else if (code >= 80 && code <= 82) {
+    fond = "linear-gradient(#bcd6e8, #e4eff7 240px)"; // averses
+  } else if (code >= 95 && code <= 99) {
+    fond = "linear-gradient(#9db2c6, #ccd8e2 240px)"; // orage
+  } else {
+    fond = "linear-gradient(#dff0fa, #eef6fb 240px)";
+  }
+
+  document.body.style.background = fond;
+}
+
 // ===== Afficher la météo actuelle =====
 function afficherActuel(nomVille, actuel) {
   const temps = iconeMeteo(actuel.weather_code);
@@ -62,6 +90,8 @@ function afficherActuel(nomVille, actuel) {
     Math.round(actuel.wind_speed_10m) + " km/h";
   document.querySelector("#icone").textContent = temps.icone;
   document.querySelector("#description").textContent = temps.texte;
+
+  changerFond(actuel.weather_code);
 }
 
 // ===== Créer une carte pour un jour =====
