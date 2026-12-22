@@ -1,11 +1,9 @@
-name: Publier les projets
+name: Publier le mini-projet
 
 on:
   push:
     branches: [master]
     paths:
-      - "index.html"
-      - "projets.css"
       - "mini-project/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -27,19 +25,9 @@ jobs:
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-
-      # On prépare le site : la liste des projets à la racine,
-      # et chaque projet dans son dossier.
-      # Pour publier un nouveau projet, ajouter une ligne cp ici.
-      - name: Préparer le site
-        run: |
-          mkdir -p _site
-          cp index.html projets.css _site/
-          cp -r mini-project _site/
-
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: mini-project
       - id: deploiement
         uses: actions/deploy-pages@v4
