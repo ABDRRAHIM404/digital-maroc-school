@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Météo du Souss</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="app">
+
+    <!-- Header -->
+    <header>
+      <h1>🌤️ Météo du Souss</h1>
+    </header>
+
+    <!-- Paragraph -->
+    <p class="intro">
+      Choisissez une ville pour voir la météo actuelle
+      et les prévisions sur 5 jours.
+    </p>
+
+    <!-- Les 4 boutons des villes -->
+    <div id="villes">
+      <button class="actif" data-nom="Belfaa" data-lat="30.05" data-lon="-9.55">Belfaa</button>
+      <button data-nom="Agadir" data-lat="30.42" data-lon="-9.60">Agadir</button>
+      <button data-nom="Tiznit" data-lat="29.70" data-lon="-9.73">Tiznit</button>
+      <button data-nom="Taroudant" data-lat="30.47" data-lon="-8.88">Taroudant</button>
+    </div>
+
+    <!-- La météo actuelle + le message (chargement / succès / erreur) -->
+    <div class="ligne-actuelle">
+      <h2 id="ville-actuelle">La météo actuelle — Belfaa</h2>
+      <p id="message"></p>
+    </div>
+
+    <!-- Les informations : température et vent à gauche,
+         humidité et icône du temps à droite.
+         Pour la maquette, les valeurs sont écrites à la main. -->
+    <section class="infos">
+      <div class="info">
+        <p class="info-nom">Température</p>
+        <p class="info-valeur" id="temperature">24 °C</p>
+      </div>
+      <div class="info">
+        <p class="info-nom">Humidité</p>
+        <p class="info-valeur" id="humidite">60 %</p>
+      </div>
+      <div class="info">
+        <p class="info-nom">Vent</p>
+        <p class="info-valeur" id="vent">12 km/h</p>
+      </div>
+      <div class="info">
+        <p class="info-nom">Temps</p>
+        <p class="info-valeur">
+          <span id="icone">🌤️</span>
+          <span id="description">Peu nuageux</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Les prévisions : jour 1, 2, 3 en haut, jour 4 et 5 en bas.
+         Pour la maquette, les cartes sont écrites à la main. -->
+    <section id="jours">
+      <div class="jour">
+        <p class="jour-nom">Auj.</p>
+        <p class="jour-icone">🌤️</p>
+        <p><span class="max">27°</span> <span class="min">16°</span></p>
+      </div>
+      <div class="jour">
+        <p class="jour-nom">mar.</p>
+        <p class="jour-icone">☀️</p>
+        <p><span class="max">28°</span> <span class="min">17°</span></p>
+      </div>
+      <div class="jour">
+        <p class="jour-nom">mer.</p>
+        <p class="jour-icone">⛅</p>
+        <p><span class="max">25°</span> <span class="min">15°</span></p>
+      </div>
+      <div class="jour">
+        <p class="jour-nom">jeu.</p>
+        <p class="jour-icone">🌧️</p>
+        <p><span class="max">22°</span> <span class="min">14°</span></p>
+      </div>
+      <div class="jour">
+        <p class="jour-nom">ven.</p>
+        <p class="jour-icone">🌤️</p>
+        <p><span class="max">26°</span> <span class="min">16°</span></p>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>

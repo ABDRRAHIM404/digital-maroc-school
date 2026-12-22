@@ -1,0 +1,176 @@
+/* ===== La page ===== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #eef6fb;
+  color: #1d2b36;
+}
+
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+}
+
+/* ===== Header et paragraph ===== */
+
+header {
+  text-align: center;
+}
+
+h1 {
+  margin: 8px 0;
+  font-size: 2rem;
+}
+
+.intro {
+  text-align: center;
+  color: #55707f;
+  margin: 0 0 20px;
+}
+
+/* ===== Les boutons des villes ===== */
+
+#villes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+#villes button {
+  border: 1px solid #b9d4e6;
+  background-color: white;
+  color: #1d2b36;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+#villes button.actif {
+  background-color: #1786c7;
+  border-color: #1786c7;
+  color: white;
+}
+
+#villes button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* ===== La météo actuelle et le message ===== */
+
+.ligne-actuelle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ligne-actuelle h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+#message {
+  margin: 0;
+  min-height: 1.2em;
+  color: #55707f;
+}
+
+#message.erreur {
+  color: #d3445c;
+}
+
+/* ===== Les informations (2 colonnes) ===== */
+
+.infos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 0 24px;
+}
+
+.info {
+  background-color: white;
+  border: 1px solid #dbe5ef;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.info-nom {
+  margin: 0 0 4px;
+  color: #55707f;
+  font-size: 0.9rem;
+}
+
+.info-valeur {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+/* ===== Les prévisions (3 cartes en haut, 2 en bas) ===== */
+
+#jours {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.jour {
+  background-color: white;
+  border: 1px solid #dbe5ef;
+  border-radius: 12px;
+  padding: 14px 6px;
+  text-align: center;
+}
+
+.jour p {
+  margin: 4px 0;
+}
+
+.jour-nom {
+  font-weight: bold;
+}
+
+.jour-icone {
+  font-size: 2rem;
+}
+
+.max {
+  color: #d3445c;
+  font-weight: bold;
+}
+
+.min {
+  color: #1786c7;
+}
+
+/* ===== Petit écran (téléphone) ===== */
+
+@media (max-width: 560px) {
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  #villes button {
+    flex: 1 1 40%;
+  }
+
+  .info-valeur {
+    font-size: 1.15rem;
+  }
+
+  .jour-icone {
+    font-size: 1.6rem;
+  }
+}
