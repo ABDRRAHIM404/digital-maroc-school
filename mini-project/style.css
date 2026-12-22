@@ -7,7 +7,7 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background-color: #eef6fb;
+  background: linear-gradient(#dff0fa, #eef6fb 240px);
   color: #1d2b36;
 }
 
@@ -54,6 +54,16 @@ h1 {
   cursor: pointer;
 }
 
+#villes button:hover:not(.actif):not(:disabled) {
+  border-color: #1786c7;
+  color: #1786c7;
+}
+
+#villes button:focus-visible {
+  outline: 3px solid #9fd0ee;
+  outline-offset: 2px;
+}
+
 #villes button.actif {
   background-color: #1786c7;
   border-color: #1786c7;
@@ -86,8 +96,14 @@ h1 {
   color: #55707f;
 }
 
+#message.succes {
+  color: #2e8b57;
+  font-weight: bold;
+}
+
 #message.erreur {
   color: #d3445c;
+  font-weight: bold;
 }
 
 /* ===== Les informations (2 colonnes) ===== */
@@ -104,6 +120,7 @@ h1 {
   border: 1px solid #dbe5ef;
   border-radius: 12px;
   padding: 12px 16px;
+  box-shadow: 0 2px 6px rgba(23, 134, 199, 0.08);
 }
 
 .info-nom {
@@ -132,6 +149,11 @@ h1 {
   border-radius: 12px;
   padding: 14px 6px;
   text-align: center;
+  box-shadow: 0 2px 6px rgba(23, 134, 199, 0.08);
+}
+
+.jour:hover {
+  border-color: #b9d4e6;
 }
 
 .jour p {
@@ -173,4 +195,13 @@ h1 {
   .jour-icone {
     font-size: 1.6rem;
   }
+}
+
+/* ===== Le pied de page ===== */
+
+footer {
+  margin-top: 24px;
+  text-align: center;
+  color: #55707f;
+  font-size: 0.85rem;
 }

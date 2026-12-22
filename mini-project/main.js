@@ -1,5 +1,5 @@
 // ===== Météo du Souss =====
-// Étape : les trois états + localStorage.
+// Version finale, après les finitions.
 // On demande les données à Open-Meteo, on les affiche dans la page,
 // et on montre toujours l'état de la demande : chargement, succès
 // ou erreur. La dernière ville consultée est gardée dans
@@ -123,14 +123,16 @@ function afficherJours(previsions) {
 
 // ===== Afficher un message d'état =====
 // Le message est à côté du titre, comme sur la maquette papier.
-function afficherMessage(texte, estErreur) {
+function afficherMessage(texte, type) {
   const message = document.querySelector("#message");
   message.textContent = texte;
 
-  if (estErreur) {
-    message.className = "erreur";
-  } else {
+  // type vaut "chargement", "succes" ou "erreur".
+  // Le CSS donne la couleur : gris, vert ou rouge.
+  if (type === "chargement") {
     message.className = "";
+  } else {
+    message.className = type;
   }
 }
 
@@ -145,7 +147,7 @@ async function chargerVille(bouton) {
   // État 1 : chargement.
   // On bloque les boutons pendant l'attente, pour éviter
   // de lancer plusieurs demandes en même temps.
-  afficherMessage("Chargement…", false);
+  afficherMessage("Chargement…", "chargement");
   boutons.forEach(function (autreBouton) {
     autreBouton.disabled = true;
   });
@@ -178,7 +180,7 @@ async function chargerVille(bouton) {
     afficherJours(donnees.daily);
 
     // État 2 : succès
-    afficherMessage("✅ Météo à jour", false);
+    afficherMessage("✅ Météo à jour", "succes");
 
     // On garde cette ville pour la prochaine ouverture de la page
     localStorage.setItem("derniereVille", bouton.dataset.nom);
@@ -187,7 +189,7 @@ async function chargerVille(bouton) {
     console.error(erreur);
     afficherMessage(
       "❌ Impossible de charger la météo. Vérifiez votre connexion.",
-      true
+      "erreur"
     );
   } finally {
     // Dans tous les cas, on débloque les boutons
