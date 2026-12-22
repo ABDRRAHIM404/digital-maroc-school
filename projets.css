@@ -1,0 +1,57 @@
+/* Page d'accueil : la liste des projets publiés */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(#dff0fa, #eef6fb 240px);
+  color: #1d2b36;
+}
+
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+h1 {
+  text-align: center;
+  margin: 8px 0;
+}
+
+.intro {
+  text-align: center;
+  color: #55707f;
+  margin: 0 0 24px;
+}
+
+.projet {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background-color: white;
+  border: 1px solid #dbe5ef;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(23, 134, 199, 0.08);
+}
+
+.projet:hover {
+  border-color: #b9d4e6;
+}
+
+.projet-icone {
+  font-size: 2rem;
+}
+
+.projet small {
+  display: block;
+  color: #55707f;
+  margin-top: 2px;
+}
